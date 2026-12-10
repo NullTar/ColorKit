@@ -29,10 +29,14 @@ public struct Colour: Codable, Hashable, Equatable {
     ///
     /// - Note: 使用 `Color.toColour` 而不是直接调用此初始化
     init(from color: Color) {
-        let cgColor = UIColor(color).cgColor
-        self.components = cgColor.components?.map { $0 } ?? []
-        self.alpha = cgColor.alpha
-        guard let colorSpace = cgColor.colorSpace else {
+        #if canImport(UIKit)
+            let color = UIColor(color).cgColor
+        #elseif canImport(AppKit)
+            let color = NSColor(color).cgColor
+        #endif
+        self.components = color.components?.map { $0 } ?? []
+        self.alpha = color.alpha
+        guard let colorSpace = color.colorSpace else {
             self.colorSpaceModel = CGColorSpaceModel.unknown.rawValue
             self.colorSpaceName = nil
             return
